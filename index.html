@@ -1894,6 +1894,16 @@ ol.q{margin:0;padding-inline-start:1.3rem;display:flex;flex-direction:column;gap
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .app{border-radius:14px;overflow:hidden}.controls{position:static!important}header.top{padding-block:18px 4px}
+/* Picker: the teacher chooses the week, then one scheduled skill, and only that lesson card is shown. */
+.picker{order:-2;background:var(--surface);border:2px solid var(--accent);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.picker h3{font-family:var(--font-display);font-size:1.05rem;margin:0;color:var(--accent)}
+.prow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.prow .lbl{min-width:7.5rem;font-family:var(--font-display);font-weight:600;font-size:.95rem}
+.prow select{font-size:1rem;padding:7px 10px;flex:1 1 260px;max-width:460px}
+.prow .chip{text-align:start;line-height:1.5}
+.prow .chip .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;background:var(--line);vertical-align:middle}
+.prow .chip .dot[data-st="1"]{background:var(--good)}.prow .chip .dot[data-st="0.5"]{background:var(--mark)}.prow .chip .dot[data-st="0"]{background:var(--bad)}.prow .chip .dot[data-st="-1"]{background:var(--muted)}
+.pick-hint{font-size:.88rem;color:var(--muted)}
 `,`
 
 <div dir="rtl" lang="ar">
@@ -1922,6 +1932,7 @@ ol.q{margin:0;padding-inline-start:1.3rem;display:flex;flex-direction:column;gap
 </div>
 
 <main class="wrap" id="main">
+  <div class="picker" id="picker" hidden></div>
   <div class="note"><b>طريقة التدريس ثابتة في كل درس:</b>
     <div class="steps" style="margin-top:8px">
       <div><b>1. أنا أعمل</b>يقرأ المعلم الشرح والمثال كما هو.</div>
@@ -1963,7 +1974,7 @@ const GRADES=[["1","الأول"],["2","الثاني"],["3","الثالث"]];
 let CUSTOM={}; /* teacher-added subjects: {id:{name,stage,grade,lines:[]}} */
 /* Gregorian start (Sunday) of each teaching week, semester 1 1448 */
 const WEEK_START={1:"2026-08-23",2:"2026-08-30",3:"2026-09-06",4:"2026-09-13",5:"2026-09-20",6:"2026-09-27",7:"2026-10-04",8:"2026-10-11",9:"2026-10-18",10:"2026-10-25",11:"2026-11-01",12:"2026-11-08",13:"2026-11-15",14:"2026-11-29",15:"2026-12-06",16:"2026-12-13",17:"2026-12-20"};
-const state={stage:"mid",subj:"ar",grade:"1",sem:"s1",student:"",hideAns:false,opt:"",cust:""};
+const state={stage:"mid",subj:"ar",grade:"1",sem:"s1",student:"",hideAns:false,opt:"",cust:"",week:"",skill:""};
 let DATA=null; const DATAS={}; const CONTENT={}; const OPEN=new Set();
 const SEMS={s1:{name:"الفصل الدراسي الأول",year:"1448هـ",pre:"g"},s2:{name:"الفصل الدراسي الثاني",year:"1448هـ",pre:"s2g",note:"دروس الفصل الثاني مأخوذة مؤقتًا من توزيع 1447هـ، وتُحدَّث التواريخ عند نشر توزيع 1448هـ."}};
 const semLabel=()=>`${SEMS[state.sem].name} ${SEMS[state.sem].year}`;
@@ -1986,7 +1997,7 @@ function recOf(v){if(v==null)return{};if(typeof v==="number")return v===-1?{att:
 const isDelivered=r=>r.att!=="a"&&r.del!==0&&(r.del===1||r.perf!=null||r.int!=null); let students={}; let store=null;
 
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
-try{const p=JSON.parse(ls("ysr-view")||"{}");Object.assign(state,{stage:p.stage==="high"?"high":"mid",subj:p.subj||state.subj,grade:p.grade||state.grade,sem:p.sem==="s2"?"s2":"s1",hideAns:!!p.hideAns,opt:p.opt||"",cust:p.cust||""})}catch(e){}
+try{const p=JSON.parse(ls("ysr-view")||"{}");Object.assign(state,{stage:p.stage==="high"?"high":"mid",subj:p.subj||state.subj,grade:p.grade||state.grade,sem:p.sem==="s2"?"s2":"s1",hideAns:!!p.hideAns,opt:p.opt||"",cust:p.cust||"",week:p.week||"",skill:p.skill||""})}catch(e){}
 try{const c=JSON.parse(ls("ysr-custom")||"{}");if(c&&typeof c==="object")CUSTOM=c}catch(e){}
 
 function el(tag,attrs,...kids){const n=document.createElement(tag);if(attrs)for(const[k,v]of Object.entries(attrs)){if(k==="class")n.className=v;else if(k==="text")n.textContent=v;else n.setAttribute(k,v)}for(const c of kids){if(c==null)continue;n.append(c.nodeType?c:document.createTextNode(c))}return n}
@@ -2057,7 +2068,38 @@ function renderChips(){
   renderSubRow();
   const ta=root.getElementById("toggleAns");ta.textContent=state.hideAns?"إظهار مفتاح الإجابة":"إخفاء مفتاح الإجابة";ta.setAttribute("aria-pressed",String(state.hideAns));
 }
-function save(){ls("ysr-view",JSON.stringify({stage:state.stage,subj:state.subj,grade:state.grade,sem:state.sem,hideAns:state.hideAns,opt:state.opt,cust:state.cust}))}
+function save(){ls("ysr-view",JSON.stringify({stage:state.stage,subj:state.subj,grade:state.grade,sem:state.sem,hideAns:state.hideAns,opt:state.opt,cust:state.cust,week:state.week,skill:state.skill}))}
+const essOf=wk=>wk.l.filter(x=>x.startsWith("*")).map(x=>x.slice(1));
+/* Week + scheduled skill picker. W is a week number as a string, or "all" for the whole semester. */
+function renderPicker(sd,W,SK,nowW,marks,content){
+  const p=root.getElementById("picker");p.replaceChildren();p.hidden=false;
+  const unitW=sd.custom?"الدرس":"الأسبوع";
+  p.append(el("h3",{text:sd.custom?"اختر الدرس":"اختر الأسبوع، ثم المهارة المجدولة حسب الدرس"}));
+  const r1=el("div",{class:"prow"},el("span",{class:"lbl",text:unitW}));
+  const sel=el("select",{"aria-label":"اختر "+unitW});
+  for(const wk of sd.plan){const n=essOf(wk).length;
+    const t=sd.custom?`الدرس ${wk.w}: ${essOf(wk)[0]||""}`:`الأسبوع ${wk.w} · ${(DATA.weeks[wk.w]||"")}هـ`+(wk.u?` · ${wk.u}`:"")+(wk.w===nowW?" (هذا الأسبوع)":"")+(n?"":" · بلا مهارة متابعة");
+    sel.append(el("option",{value:String(wk.w),text:t}))}
+  sel.append(el("option",{value:"all",text:sd.custom?"كل الدروس":"كل الأسابيع (عرض الفصل كاملًا)"}));
+  sel.value=W;sel.onchange=()=>{state.week=sel.value;state.skill="";save();render()};
+  const idx=sd.plan.findIndex(x=>String(x.w)===W);
+  const prev=el("button",{class:"btn",text:"السابق"}),next=el("button",{class:"btn",text:"التالي"});
+  prev.disabled=W==="all"||idx<=0;next.disabled=W==="all"||idx<0||idx>=sd.plan.length-1;
+  prev.onclick=()=>{state.week=String(sd.plan[idx-1].w);state.skill="";save();render()};
+  next.onclick=()=>{state.week=String(sd.plan[idx+1].w);state.skill="";save();render()};
+  r1.append(sel,prev,next);
+  if(nowW&&W!==String(nowW)&&sd.plan.some(x=>x.w===nowW)){const nb=el("button",{class:"btn",text:"هذا الأسبوع"});nb.onclick=()=>{state.week=String(nowW);state.skill="";save();render()};r1.append(nb)}
+  p.append(r1);
+  if(W==="all"||sd.custom){p.append(el("p",{class:"pick-hint",text:W==="all"?"تظهر كل مهارات الفصل مرتبة بالأسابيع.":"تظهر بطاقة الدرس المختار وتسجيل متابعته."}));return}
+  const wk=sd.plan[idx],ess=essOf(wk);
+  const r2=el("div",{class:"prow"},el("span",{class:"lbl",text:"المهارة المجدولة"}));
+  if(!ess.length)r2.append(el("span",{class:"pick-hint",text:"لا توجد مهارة متابعة في هذا الأسبوع لهذه المادة. دروس الكتاب مذكورة تحت."}));
+  for(const k of ess){const c=content[k]||template(k),r=recOf(marks[markKey(sd.id,wk.w,k)]),off=r.att==="a"||(r.att!=="a"&&r.del===0);
+    const b=el("button",{class:"chip","aria-pressed":String(k===SK),title:c?("المهارة: "+c.s):k},el("span",{class:"dot","data-st":off?"-1":(r.perf!=null?String(r.perf):"")}),k);
+    b.onclick=()=>{state.skill=k;save();render()};r2.append(b)}
+  p.append(r2);
+  if(ess.length>1)p.append(el("p",{class:"pick-hint",text:`في هذا الأسبوع ${ess.length} مهارات. اختر المهارة التي ستقدّمها اليوم.`}));
+}
 
 function renderStudents(){
   const s=root.getElementById("student");const cur=state.student;s.replaceChildren(el("option",{value:"",text:"بدون طالب"}));
@@ -2068,12 +2110,20 @@ function renderStudents(){
 function render(){
   renderChips();
   const sd=subjectData(),box=root.getElementById("weeks");box.replaceChildren();
-  if(!sd){box.append(el("div",{class:"empty",text:state.subj==="o"?"أضف مادة من «+ مادة جديدة»: اكتب اسمها وعناوين دروسها، ثم تابعها هنا.":(state.stage==="high"&&state.sem==="s2")?"دروس الفصل الثاني للمرحلة الثانوية تُضاف عند نشر توزيعاتها.":(state.subj==="x"&&!optList().length)?"اختر «القرآن الكريم» لدروس القرآن الكريم وتفسيره.":"لا توجد دروس لهذا الاختيار بعد."}));root.getElementById("progress").hidden=true;return}
+  if(!sd){box.append(el("div",{class:"empty",text:state.subj==="o"?"أضف مادة من «+ مادة جديدة»: اكتب اسمها وعناوين دروسها، ثم تابعها هنا.":(state.stage==="high"&&state.sem==="s2")?"دروس الفصل الثاني للمرحلة الثانوية تُضاف عند نشر توزيعاتها.":(state.subj==="x"&&!optList().length)?"اختر «القرآن الكريم» لدروس القرآن الكريم وتفسيره.":"لا توجد دروس لهذا الاختيار بعد."}));root.getElementById("progress").hidden=true;root.getElementById("picker").hidden=true;return}
   const content=cont(state.grade)[sd.id]||{};
   if(SEMS[state.sem].note&&state.stage==="mid")box.append(el("div",{class:"note",text:SEMS[state.sem].note+(state.subj==="is"?" دروس القرآن الكريم (التلاوة والحفظ) مأخوذة من توزيع القرآن المستقل للفصل الثاني.":"")}));
   const st=curStudent(),marks=st?.marks||{};
   const nowW=state.sem==="s1"&&!sd.custom?currentWeek():0;let total=0,done=0,part=0,missed=0,na=0,dlv=0,notDel=0;
+  /* chosen week (default: this week, else the first) and chosen skill (default: the week's first) */
+  let W=state.week;
+  if(W!=="all"&&!sd.plan.some(x=>String(x.w)===W))W=String(sd.plan.some(x=>x.w===nowW)?nowW:sd.plan[0].w);
+  state.week=W;
+  const selWk=W==="all"?null:sd.plan.find(x=>String(x.w)===W),selEss=selWk?essOf(selWk):[];
+  const SK=selEss.includes(state.skill)?state.skill:(selEss[0]||"");
+  renderPicker(sd,W,SK,nowW,marks,content);
   for(const wk of sd.plan){
+    const vis=W==="all"||wk===selWk;
     const sec=el("section",{class:"week",id:"w"+wk.w});
     const head=el("div",{class:"wk-head"},el("h2",{text:(sd.custom?"الدرس ":"الأسبوع ")+wk.w}),sd.custom?null:el("span",{class:"dates",text:(DATA.weeks[wk.w]||"")+"هـ"}),wk.u?el("span",{class:"unit",text:"الوحدة: "+wk.u}):null,wk.w===nowW?el("span",{class:"now",text:"هذا الأسبوع"}):null);
     sec.append(head);
@@ -2081,10 +2131,12 @@ function render(){
     for(const raw of wk.l){
       if(!raw.startsWith("*")){others.push(raw);continue}
       const k=raw.slice(1),c=content[k]||template(k),key=markKey(sd.id,wk.w,k),r=recOf(marks[key]),abs=r.att==="a",nd=!abs&&r.del===0,off=abs||nd,m=off?undefined:r.perf;
-      total++;if(m===1)done++;if(m===0.5)part++;if(m===0)missed++;if(abs)na++;if(nd)notDel++;if(isDelivered(r))dlv++;shown++;
+      total++;if(m===1)done++;if(m===0.5)part++;if(m===0)missed++;if(abs)na++;if(nd)notDel++;if(isDelivered(r))dlv++;
+      if(!vis||(W!=="all"&&k!==SK))continue;
+      shown++;
       const lv=levelOf(m);
       const d=el("details",{class:"skill","data-st":off?"-1":lv?String(m):""});
-      if(OPEN.has(key))d.open=true;
+      if(OPEN.has(key)||W!=="all")d.open=true;
       d.addEventListener("toggle",()=>{d.open?OPEN.add(key):OPEN.delete(key)});
       const pill=abs?el("span",{class:"pill na",text:"غائب"}):nd?el("span",{class:"pill na",text:"لم يُقدَّم"}):lv?el("span",{class:"pill "+lv[2],text:lv[1]}):(c||sd.custom)?null:el("span",{class:"pill wait",text:"الشرح قيد الإعداد"});
       d.append(el("summary",null,el("span",{class:"sk-title"},el("span",{class:"lesson",text:k}),c?el("span",{class:"goal",text:"المهارة: "+c.s}):null),pill));
@@ -2107,6 +2159,7 @@ function render(){
       tr.append(el("div",{class:"trow"},el("span",{class:"tl",text:"ملاحظات"}),ta));
       body.append(tr);d.append(body);sec.append(d);
     }
+    if(!vis)continue;
     if(others.length){const o=el("div",{class:"others"},el("span",{class:"tag",text:shown?"دروس أخرى في الكتاب":"دروس الأسبوع في الكتاب (بلا مهارة متابعة)"}));others.forEach(x=>o.append(el("span",{text:"· "+x})));sec.append(o)}
     box.append(sec);
   }
