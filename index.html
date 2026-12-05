@@ -385,6 +385,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       <div class="tool-tiles" id="toolTiles"></div>
     </div>
     <p class="home-hint" id="homeHint">اختر المرحلة التي تدرّسها لتظهر أدواتها.</p>
+    <div class="tools-box" id="commonBox" style="margin-top:22px"><h2 class="h-sec">لجميع المراحل</h2><div class="tool-tiles" id="commonTiles"></div></div>
   </div>
 </div>
 <section id="feedback" data-view="feedback">
@@ -2299,6 +2300,7 @@ button,select,input,textarea{font:inherit;color:var(--fg)}
 .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chip:focus-visible,.step:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .status{font-size:.8rem;color:var(--muted)}
 .banner{background:var(--warn-soft);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:.88rem;margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.banner[hidden]{display:none}
 .grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px}
 nav.steps{position:sticky;top:12px;align-self:start;display:grid;gap:4px}
 .step{display:flex;gap:10px;align-items:center;text-align:right;border:1px solid transparent;background:transparent;border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--muted);font-size:.9rem;width:100%}
@@ -2377,7 +2379,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   <header class="top">
     <div>
       <h1>مصمم الخطة الانتقالية الفردية</h1>
-      <p>لمعلمي صعوبات التعلم وبرنامج يسير في المرحلتين المتوسطة والثانوية. صمّم خطة كل طالب خطوة بخطوة، ثم صدّرها ملفًا للطباعة. مبني على دليل معلم صعوبات التعلم للخدمات الانتقالية 1441هـ.</p>
+      <p>لمعلمي التربية الخاصة في أي برنامج: يسير، وصعوبات التعلم، وغيرهما. صمّم خطة كل طالب خطوة بخطوة، ثم صدّرها ملفًا للطباعة. مبني على دليل معلم صعوبات التعلم للخدمات الانتقالية 1441هـ.</p>
     </div>
     <div class="bar">
       <button class="btn" id="bNew">خطة جديدة</button>
@@ -2426,7 +2428,8 @@ const toast=m=>{const t=document.createElement("div");t.className="toast";t.text
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 /* ---------- reference content (from the transition-services guide) ---------- */
-const PROGRAMS={yaseer:"برنامج يسير (الذكاء الحدّي)",ld:"صعوبات التعلم"};
+const PROGRAMS={yaseer:"برنامج يسير (الذكاء الحدّي)",ld:"صعوبات التعلم",other:"برنامج آخر (توحد، فرط حركة، غيرها)"};
+const progName=p=>p.program==="other"?((p.info&&p.info.progName)||"التربية الخاصة"):progName(p);
 const TTYPES={pm:"من الابتدائي إلى المتوسط",ms:"من المتوسط إلى الثانوي",post:"ما بعد المرحلة الثانوية",school:"من مدرسة إلى مدرسة أخرى"};
 const QUESTIONS=[
  "ماذا سيعمل الطالب بعد تخرجه من الثانوية؟",
@@ -2453,6 +2456,11 @@ const GOALS={
   job:["بعد التخرج من الثانوية وإنهاء الدبلوم، سوف يعمل الطالب في مجال (التصميم / الدعم الفني) بدوام كامل.","بعد التخرج من الثانوية، سوف يعمل الطالب بدوام جزئي أثناء دراسته في مجال قريب من تخصصه."],
   life:["بعد التخرج من الثانوية، سوف يدير الطالب جدوله الدراسي ومواعيده بنفسه باستخدام التقويم في الجوال.","بعد التخرج من الثانوية، سوف يتابع الطالب معاملاته الحكومية والبنكية إلكترونيًا بنفسه."]
  }
+};
+GOALS.other={
+ edu:["بعد التخرج من الثانوية، سوف يلتحق الطالب بـ(برنامج تدريبي / كلية تقنية / جامعة) في مجال (...)، ويستفيد من خدمات الدعم المتاحة فيها.","بعد التخرج من الثانوية، سوف يكمل الطالب دورة تدريبية في مجال (...) بأحد مراكز التدريب."],
+ job:["بعد التخرج من الثانوية، سوف يعمل الطالب في (...) بدوام (جزئي / كامل) مع الدعم المناسب لبيئة العمل.","بعد التخرج من الثانوية، سوف يعمل الطالب في وظيفة تناسب اهتماماته وقدراته ضمن برامج توظيف ذوي الإعاقة."],
+ life:["بعد التخرج من الثانوية، سوف يستخدم الطالب وسائل المواصلات للتنقل إلى عمله أو تدريبه باستقلالية.","بعد التخرج من الثانوية، سوف يدير الطالب وقته ومواعيده ومصروفه بنفسه باستخدام أدوات مناسبة له."]
 };
 const SERVICE_KINDS=["طرق وأساليب التدريس","التجارب المجتمعية","الأهداف المهنية وأهداف البالغين"];
 const SERVICES={
@@ -2495,7 +2503,7 @@ const ORD=["أولًا","ثانيًا","ثالثًا","رابعًا","خامسً
 
 /* ---------- plan model ---------- */
 function blank(){return{id:uid(),sample:false,updatedAt:0,program:"yaseer",ttype:"post",
- info:{name:"",age:"",grade:"",school:"",edu:"",teacher:"",year:"1448هـ",start:""},
+ info:{name:"",age:"",grade:"",school:"",edu:"",teacher:"",year:"1448هـ",start:"",progName:""},
  assess:{strengths:"",interests:"",prefs:"",needs:"",answers:{},tools:[]},
  plp:{academic:"",functional:"",impact:"",family:""},
  goals:{edu:"",job:"",life:"",lifeOn:true},
@@ -2586,6 +2594,7 @@ function render(){
   case"info":
     h=`<h2>١. بيانات الطالب ونوع الانتقال</h2><p class="hint">اختر البرنامج أولًا: تتغير الأمثلة والاقتراحات في الخطوات التالية حسبه. يُبدأ تصميم الخطة الانتقالية فور بلوغ الطالب 16 سنة، ويُفضَّل قبل ذلك.</p>
     <div class="sub" style="margin-top:0"><h3>البرنامج</h3>${seg("program",PROGRAMS,prog)}</div>
+    ${prog==="other"?`<div class="sub fields">${fld("info.progName","اسم البرنامج أو الفئة (يظهر في ترويسة الخطة)",{ph:"مثال: توحد، فرط حركة"})}</div>`:""}
     <div class="sub"><h3>نوع الانتقال</h3>${seg("ttype",TTYPES,p.ttype)}</div>
     <div class="sub">${modeBox}</div>
     <div class="sub fields">${fld("info.name","اسم الطالب/ـة")}${fld("info.age","العمر",{type:"number"})}${fld("info.grade","الصف")}${fld("info.school","المدرسة")}${fld("info.edu","إدارة التعليم (للترويسة)",{ph:"الإدارة العامة للتعليم بمنطقة ..."})}${fld("info.teacher","معلم/ـة التربية الخاصة")}${fld("info.year","العام الدراسي")}${fld("info.start","تاريخ بدء الخطة",{type:"date"})}</div>`;break;
@@ -2596,7 +2605,7 @@ function render(){
     <div class="sub"><h3>أدوات التقييم المستخدمة</h3><div class="cols2">${Object.entries(TOOLS).map(([g,list])=>`<div class="box"><h4>أدوات ${g}</h4><div class="checks">${list.map((t,i)=>`<label><input type="checkbox" data-tool="${esc(t)}" ${p.assess.tools.includes(t)?"checked":""}>${t}</label>`).join("")}</div></div>`).join("")}</div></div>`:""}`;break;
   case"plp":
     h=`<h2>٣. مستوى الأداء الحالي</h2><p class="hint">يُستخلص من نتائج التقييم: نقاط القوة، وأثر الصعوبة على أدائه في الفصل، ووجهة نظر الأسرة، وما استجد منذ آخر خطة.</p>
-    <div class="fields">${fld("plp.academic","الأداء الأكاديمي",{area:1,ph:prog==="yaseer"?"مثال: مستواه في اختبار يسير الثاني 62٪ في القراءة":"مثال: يقرأ بمستوى صفه مع بطء، وصعوبة في الكتابة"})}${fld("plp.functional","الأداء الوظيفي (المهارات الاجتماعية والسلوكية والمهنية)",{area:1})}${fld("plp.impact","أثر الصعوبة على أدائه في الفصل العادي والتكييفات التي يحتاجها",{area:1})}${fld("plp.family","وجهة نظر الأسرة وتوجهاتها",{area:1})}</div>`;break;
+    <div class="fields">${fld("plp.academic","الأداء الأكاديمي",{area:1,ph:prog==="yaseer"?"مثال: مستواه في اختبار يسير الثاني 62٪ في القراءة":prog==="other"?"مثال: وصف مستوى الطالب الأكاديمي الحالي وما يحتاج دعمه فيه":"مثال: يقرأ بمستوى صفه مع بطء، وصعوبة في الكتابة"})}${fld("plp.functional","الأداء الوظيفي (المهارات الاجتماعية والسلوكية والمهنية)",{area:1})}${fld("plp.impact","أثر الصعوبة على أدائه في الفصل العادي والتكييفات التي يحتاجها",{area:1})}${fld("plp.family","وجهة نظر الأسرة وتوجهاتها",{area:1})}</div>`;break;
   case"goals":{
     const ex=GOALS[prog];
     const box=(k,title,req)=>`<div class="goal"><div class="head"><b>${title}</b><span class="tag ${req?"req":"opt"}">${req?"مجال أساسي":"حسب الحاجة"}</span></div>
@@ -2688,7 +2697,7 @@ $("#bOpen").onclick=async()=>{
   const d=$("#dlgOpen");$("#plist").innerHTML="<p class='status'>جارٍ التحميل…</p>";d.showModal();
   $("#openNote").textContent=plansRef?"الخطط محفوظة في حسابك، ولا يراها غيرك.":"الخطط محفوظة في هذا المتصفح فقط. صدّر كل خطة ملفًا حتى لا تضيع.";
   const list=await listPlans();
-  $("#plist").innerHTML=list.length?list.map(x=>`<div class="p"><span><b>${esc(x.info?.name||"بلا اسم")}</b> <small>${esc(PROGRAMS[x.program]||"")} · ${esc(TTYPES[x.ttype]||"")} · ${x.updatedAt?new Date(x.updatedAt).toLocaleDateString("ar-SA"):""}</small></span><span class="bar"><button class="btn" data-open="${esc(x.id)}">فتح</button><button class="btn danger" data-del="${esc(x.id)}">حذف</button></span></div>`).join(""):"<p class='status'>لا توجد خطط محفوظة بعد. صمّم خطة واضغط «حفظ».</p>";
+  $("#plist").innerHTML=list.length?list.map(x=>`<div class="p"><span><b>${esc(x.info?.name||"بلا اسم")}</b> <small>${esc(progName(x)||"")} · ${esc(TTYPES[x.ttype]||"")} · ${x.updatedAt?new Date(x.updatedAt).toLocaleDateString("ar-SA"):""}</small></span><span class="bar"><button class="btn" data-open="${esc(x.id)}">فتح</button><button class="btn danger" data-del="${esc(x.id)}">حذف</button></span></div>`).join(""):"<p class='status'>لا توجد خطط محفوظة بعد. صمّم خطة واضغط «حفظ».</p>";
   d._list=list;
 };
 $("#plist").addEventListener("click",async e=>{
@@ -2720,18 +2729,19 @@ function planParts(){
   S.push([`إجراءات الانتقال (${esc(TTYPES[p.ttype])})`,`<table><tr><th>الإجراء</th><th style="width:16%">أُنجز</th></tr>${c.before.map((t,i)=>`<tr><td>قبل: ${t}</td><td>${p.steps[p.ttype+"b"+i]?"✓":""}</td></tr>`).join("")}${c.after.map((t,i)=>`<tr><td>بعد: ${t}</td><td>${p.steps[p.ttype+"a"+i]?"✓":""}</td></tr>`).join("")}</table>`]);
   S.push(["المتابعة والتقويم",rows([["تاريخ المراجعة القادمة",p.review.date],["القرار",p.review.decision],["ملاحظات",p.review.notes]])]);
   S.push(["فريق الخطة والتوقيعات",`<table><tr><th>الدور</th><th>الاسم</th><th style="width:28%">التوقيع</th></tr>${p.team.map(t=>`<tr><td>${esc(t.role)}</td><td>${esc(t.name)}</td><td></td></tr>`).join("")}</table>`]);
-  return {title:full?"الخطة الانتقالية الفردية":"خطة الانتقال بين المراحل",sub:`${esc(PROGRAMS[p.program])} — ${esc(TTYPES[p.ttype])}`,secs:S.filter(([,h])=>h).map(([t,h],i)=>[`${ORD[i]}: ${t}`,h])};
+  return {title:full?"الخطة الانتقالية الفردية":"خطة الانتقال بين المراحل",sub:`${esc(progName(p))} — ${esc(TTYPES[p.ttype])}`,secs:S.filter(([,h])=>h).map(([t,h],i)=>[`${ORD[i]}: ${t}`,h])};
 }
 const REF_NOTE="المرجع: دليل معلم صعوبات التعلم للخدمات الانتقالية، وزارة التعليم 1441هـ.";
+const REF_NOTE_OTHER=" الخطة نموذج عام لجميع البرامج، والأمثلة والاقتراحات فيها إرشادية يعدّلها المعلم بحسب حالة طالبه.";
 function planHTML(){
   const P=planParts();
-  return `<h1>${P.title}</h1><p style="text-align:center;margin:0">${P.sub}</p>${P.secs.map(([t,h])=>`<h2>${t}</h2>${h}`).join("")}<p style="font-size:12px;color:#555">${REF_NOTE}</p>`;
+  return `<h1>${P.title}</h1><p style="text-align:center;margin:0">${P.sub}</p>${P.secs.map(([t,h])=>`<h2>${t}</h2>${h}`).join("")}<p style="font-size:12px;color:#555">${REF_NOTE}${plan.program==="other"?REF_NOTE_OTHER:""}</p>`;
 }
 function headerHTML(){
   const i=plan.info;
   return `<table style="width:100%;border:0;border-bottom:2px solid #1E6B58;margin-bottom:10px"><tr>
   <td style="border:0;text-align:right;vertical-align:top;font-weight:bold;line-height:1.7;width:36%">المملكة العربية السعودية<br>وزارة التعليم<br>${esc(i.edu||"الإدارة العامة للتعليم")}<br>${esc(i.school?("المدرسة: "+i.school):"المدرسة: ..........")}</td>
-  <td style="border:0;text-align:center;vertical-align:middle;color:#1E6B58;font-weight:bold">${esc(PROGRAMS[plan.program])}<br><span style="font-weight:normal;color:#333">التربية الخاصة</span></td>
+  <td style="border:0;text-align:center;vertical-align:middle;color:#1E6B58;font-weight:bold">${esc(progName(plan))}<br><span style="font-weight:normal;color:#333">التربية الخاصة</span></td>
   <td style="border:0;text-align:left;vertical-align:top;font-weight:bold;line-height:1.7;width:30%">العام الدراسي: ${esc(i.year||"")}<br>الطالب/ـة: ${esc(i.name||"")}<br>الصف: ${esc(i.grade||"")}</td></tr></table>`;
 }
 function openPreview(){$("#sheet").innerHTML=planHTML();$("#dlgPrev").showModal()}
@@ -2787,7 +2797,7 @@ async function buildPagedPdf(){
   stage.innerHTML=`<style>${css}</style>`;document.body.appendChild(stage);
   const pages=[];
   const newPage=()=>{const pg=document.createElement("div");pg.className="pg";
-    pg.innerHTML=`<div class="hd"><div class="r">المملكة العربية السعودية<br>وزارة التعليم<br>${esc(i.edu||"الإدارة العامة للتعليم")}<br>${esc("المدرسة: "+(i.school||".........."))}</div><div class="c">${esc(PROGRAMS[plan.program])}<span>${P.title}</span></div><div class="l">العام الدراسي: ${esc(i.year||"")}<br>الطالب/ـة: ${esc(i.name||"")}<br>الصف: ${esc(i.grade||"")}</div></div><div class="bd"></div><div class="ft"><span>${P.title} — ${esc(i.name||"")}</span><span class="pn"></span></div>`;
+    pg.innerHTML=`<div class="hd"><div class="r">المملكة العربية السعودية<br>وزارة التعليم<br>${esc(i.edu||"الإدارة العامة للتعليم")}<br>${esc("المدرسة: "+(i.school||".........."))}</div><div class="c">${esc(progName(plan))}<span>${P.title}</span></div><div class="l">العام الدراسي: ${esc(i.year||"")}<br>الطالب/ـة: ${esc(i.name||"")}<br>الصف: ${esc(i.grade||"")}</div></div><div class="bd"></div><div class="ft"><span>${P.title} — ${esc(i.name||"")}</span><span class="pn"></span></div>`;
     stage.appendChild(pg);pages.push(pg);return pg.querySelector(".bd")};
   let bd=newPage();
   const over=()=>bd.scrollHeight>bd.clientHeight+1;
@@ -2818,7 +2828,7 @@ async function buildPagedPdf(){
         tb=mk();bd.appendChild(tb);tb.appendChild(r)}
     }
   }
-  const note=document.createElement("p");note.style.cssText="font-size:10.5px;color:#555;margin-top:8px";note.textContent=REF_NOTE;
+  const note=document.createElement("p");note.style.cssText="font-size:10.5px;color:#555;margin-top:8px";note.textContent=REF_NOTE+(plan.program==="other"?REF_NOTE_OTHER:"");
   if(!add(note)){note.remove();bd=newPage();bd.appendChild(note)}
   pages.forEach((pg,k)=>{pg.querySelector(".pn").textContent=`صفحة ${toAr(k+1)} من ${toAr(pages.length)}`});
   const pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true});
@@ -2835,6 +2845,7 @@ async function buildPagedPdf(){
   }finally{stage.remove()}
   return pdf.output("blob");
 }
+window.__transGeneral=function(){if(plan.sample||!dirty){plan=blank();plan.program="other";cur="info";render()}};
 window.__tpPdf=buildPagedPdf;
 $("#bPdf").onclick=async e=>{
   const b=e.currentTarget,o=b.textContent;b.disabled=true;b.textContent="جارٍ إنشاء PDF…";
@@ -2867,12 +2878,13 @@ render();initStore();
     consent:{t:"إقرار ولي الأمر", d:"الموافقة على الانضمام للبرنامج، جاهز للطباعة", view:"builder", mode:"consent", ic:"consent"},
     report:{t:"تقرير نهاية العام", d:"الملاحظات والأهداف المتحققة والتوصيات", view:"builder", mode:"report", ic:"report"},
     transition:{t:"الخطة الانتقالية", d:"بين المراحل، أو لما بعد المرحلة الثانوية", view:"transition", ic:"transition"},
+    gtransition:{t:"الخطة الانتقالية (عامة)", d:"نموذج لأي برنامج: توحد، فرط حركة، صعوبات تعلم وغيرها", view:"transition", ic:"transition", gen:true},
     feedback:{t:"شاركنا رأيك", d:"ملاحظة سريعة بدون اسم", view:"feedback", ic:"feedback"},
     files:{t:"الملفات", d:"ملفات الإكسل والاستبيان والنماذج", view:"files", ic:"files"},
     about:{t:"عن المنصة", d:"فكرة المشروع ومحتوى الخطة ومراحله", view:"about", ic:"about"}
   };
   var STAGES = {pri:"المرحلة الابتدائية", mid:"المرحلة المتوسطة", high:"المرحلة الثانوية"};
-  var LIST = {pri:["iep","plessons","info","tests","consent","report","files","about","feedback"],
+  var LIST = {pri:["iep","plessons","info","tests","consent","report","transition","files","about","feedback"],
               mid:["iep","lessons","info","tests","consent","report","transition","files","feedback"],
               high:["iep","lessons","info","tests","consent","report","transition","files","feedback"]};
   var OLD = {builder:"iep", lessons:"lessons", transition:"transition", files:"files", guide:"files", forms:"files", status:"about", stages:"", backup:"about"};
@@ -2893,6 +2905,16 @@ render();initStore();
       box.appendChild(a);
     });
   }
+  (function(){
+    var cb = $("commonTiles"); if (!cb) return;
+    ["gtransition","feedback"].forEach(function(k){
+      var T = TOOLS[k], a = document.createElement("a");
+      a.className = "tile"; a.href = "#/" + k;
+      a.innerHTML = '<span class="tic">' + IC[T.ic] + '</span><b></b><small></small>';
+      a.querySelector("b").textContent = T.t; a.querySelector("small").textContent = T.d;
+      cb.appendChild(a);
+    });
+  })();
   document.querySelectorAll(".stile").forEach(function(b){
     b.addEventListener("click", function(){ stage = b.dataset.stage; ls("ysr-home-stage", stage); location.hash = "#/" + stage; tools(); });
   });
@@ -2905,8 +2927,9 @@ render();initStore();
     var T = TOOLS[tool];
     if (!T){ document.body.dataset.view = "home"; document.title = "منصة المعلم في برنامج يسير التعليمي لذوي الذكاء الحدي"; tools(); return; }
     document.body.dataset.view = T.view;
+    if (T.gen && window.__transGeneral) window.__transGeneral();
     $("vbTitle").textContent = T.t; $("vbIc").innerHTML = IC[T.ic];
-    $("vbStage").textContent = (T.view === "files" || T.view === "about" || T.view === "tests" || T.view === "feedback" || !stage) ? "" : STAGES[stage];
+    $("vbStage").textContent = (T.view === "files" || T.view === "about" || T.view === "tests" || T.view === "feedback" || T.gen || !stage) ? "" : STAGES[stage];
     document.title = T.t + " · منصة المعلم في برنامج يسير التعليمي لذوي الذكاء الحدي";
     if (T.mode){
       var b = document.querySelector('.mode button[data-mode="' + T.mode + '"]'); if (b) b.click();
