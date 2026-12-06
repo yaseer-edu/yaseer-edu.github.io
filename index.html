@@ -114,6 +114,15 @@ body[data-view="tests"] main>section[data-view="tests"]{display:block}
 body[data-view="files"] main>section[data-view="files"]{display:block}
 body[data-view="about"] main>section[data-view="about"]{display:block}
 body[data-view="feedback"] main>section[data-view="feedback"]{display:block}
+body[data-view="admission"] main>section[data-view="admission"]{display:block}
+.adm{display:grid;gap:16px;max-width:820px}
+.adm-intro{margin:0;color:var(--ink);font-size:17px;line-height:1.9}
+.adm-steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:12px}
+.adm-steps li{counter-increment:s;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 62px 16px 18px;display:grid;gap:4px}
+.adm-steps li::before{content:counter(s);position:absolute;right:16px;top:16px;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.adm-steps b{font-family:var(--display);font-size:18px}
+.adm-steps span{color:var(--ink);font-size:16.5px;line-height:1.9}
+.adm .note{color:var(--muted);font-size:15px;line-height:1.85;border-top:1px solid var(--line);padding-top:14px;margin:0}
 .fb{display:flex;gap:28px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px 28px}
 .fb img{width:230px;height:230px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:8px}
 .fb .fb-t{flex:1;min-width:240px}
@@ -388,6 +397,25 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     <div class="tools-box" id="commonBox" style="margin-top:22px"><h2 class="h-sec">لجميع المراحل</h2><div class="tool-tiles" id="commonTiles"></div></div>
   </div>
 </div>
+<section id="admission" data-view="admission">
+  <div class="wrap">
+    <div class="adm">
+      <p class="adm-intro">تُشكَّل لجنة داخلية من مشرفي ذوي الإعاقة والتوجيه الطلابي في مكتب التعليم، لمتابعة إجراءات الإحالة والتشخيص واستكمال ملف الطالب للانضمام للبرنامج، وفق الخطوات التالية:</p>
+      <ol class="adm-steps">
+        <li><b>دراسة الحالة في المدرسة</b><span>يعدّ الموجّه الطلابي دراسة حالة للطالب الذي يظهر ضعفًا في التحصيل. يكون الطالب تحت الملاحظة فصلًا دراسيًا واحدًا على الأقل، مع التأكد من أن مشكلته لا تعود إلى عدم ملاءمة ظروف التعلم أو الرعاية الأسرية.</span></li>
+        <li><b>تقرير لجنة التوجيه الطلابي</b><span>تعدّ لجنة التوجيه الطلابي في المدرسة تقريرًا عن حالة الطالب، يتضمن عدد مرات الرسوب أو إعادة السنة في الأعوام السابقة، والخدمات والخطوات العلاجية المقدمة قبل الإحالة. وتكرار الرسوب مؤشر مرجّح لاحتياج الطالب للبرنامج وليس شرطًا.</span></li>
+        <li><b>شهادات الطالب</b><span>إرفاق نسخة من شهادات الطالب لآخر فصل أو عام دراسي.</span></li>
+        <li><b>تقرير التشخيص</b><span>إرفاق نسخة من تقرير التشخيص الصادر من جهة معتمدة، متضمنًا اختبارات الذكاء المطبقة ودرجة الذكاء، ونتائج أي مقاييس أخرى.</span></li>
+        <li><b>التقارير الطبية</b><span>إرفاق نسخة من أي تقارير طبية إن وجدت.</span></li>
+        <li><b>إثبات السكن ورقم ولي الأمر</b><span>إرفاق إثبات السكن (العنوان الوطني أو عقد الإيجار)، ورقم التواصل مع ولي الأمر.</span></li>
+        <li><b>إقرار ولي الأمر</b><span>توقيع الإقرار المرفق بالموافقة على انضمام الطالب للبرنامج، مع العلم أنه سيُشار في أعلى شهادة الطالب إلى برنامج يسير التعليمي. <a href="#/consent">افتح إقرار ولي الأمر في المنصة</a></span></li>
+        <li><b>إحالة الملف رسميًا</b><span>يُحال ملف الطالب عبر البريد الإلكتروني بشكل رسمي لقسم ذوي الإعاقة بكل المسوغات السابقة، لتدرسها اللجنة المختصة وتصدر القرار لكل حالة حسب الضوابط.</span></li>
+        <li><b>التسكين في نظام نور</b><span>يُسكَّن الطالب في نظام نور بعد صدور القرار من لجنة يسير المكلفة في قسم ذوي الإعاقة.</span></li>
+      </ol>
+      <p class="note">المصدر: التعميم رقم 4600174354 بتاريخ 25/02/1446هـ «إجراءات التحويل إلى برامج يسير التعليمية».</p>
+    </div>
+  </div>
+</section>
 <section id="feedback" data-view="feedback">
   <div class="wrap">
     <div class="fb">
@@ -2867,7 +2895,7 @@ render();initStore();
 <script>
 /* Home → stage → tool. One view at a time; the address (#/stage/tool) keeps the browser's back button working. */
 (function(){
-  var IC = {"pri": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"12.5\" width=\"8\" height=\"8\" rx=\"1.5\"/><rect x=\"13\" y=\"12.5\" width=\"8\" height=\"8\" rx=\"1.5\"/><rect x=\"8\" y=\"3.5\" width=\"8\" height=\"8\" rx=\"1.5\"/></svg>", "mid": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z\"/><path d=\"M5 18a2 2 0 0 1 2-2h11\"/><path d=\"M9 8.5h5\"/></svg>", "high": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 9.5l10-5 10 5-10 5z\"/><path d=\"M6 11.5v4.5c3 2.6 9 2.6 12 0v-4.5\"/><path d=\"M22 9.5v5\"/></svg>", "iep": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 3.5h6v3H9z\"/><path d=\"M8 5H6.5A1.5 1.5 0 0 0 5 6.5v13A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 17.5 5H16\"/><path d=\"M8.5 11.5l1.3 1.3 2.4-2.6M8.5 16.5l1.3 1.3 2.4-2.6M14 12h2.5M14 17h2.5\"/></svg>", "lessons": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 5.5h6a3 3 0 0 1 3 3V20a2 2 0 0 0-2-2H3z\"/><path d=\"M21 5.5h-6a3 3 0 0 0-3 3V20a2 2 0 0 1 2-2h7z\"/></svg>", "info": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><circle cx=\"9\" cy=\"11\" r=\"2.2\"/><path d=\"M5.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3\"/></svg>", "tests": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M8.3 8.6l1.4 1.4 2.6-2.8M8.3 14.6l1.4 1.4 2.6-2.8M14.8 9h1.6M14.8 15h1.6\"/></svg>", "consent": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 3h9l4 4v14H6z\"/><path d=\"M14.5 3v4.5H19\"/><path d=\"M8.5 17.5c1.4-2.2 2.4-2.2 3 0s1.6 2 3.2-1\"/><path d=\"M8.5 11h7\"/></svg>", "report": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 3h9l4 4v14H6z\"/><path d=\"M14.5 3v4.5H19\"/><path d=\"M9.5 17.5V15M12.5 17.5v-5M15.5 17.5v-3\"/></svg>", "transition": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"18\" r=\"2\"/><circle cx=\"19\" cy=\"6\" r=\"2\"/><path d=\"M7 18h6a4 4 0 0 0 0-8h-2a4 4 0 0 1 0-8\"/><path d=\"M11 2h6\"/></svg>", "files": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7.5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><path d=\"M12 10.5v5M9.8 13.4l2.2 2.2 2.2-2.2\"/></svg>", "about": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5.5M12 7.6v.2\"/></svg>", "home": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 11l8-6.5 8 6.5\"/><path d=\"M6 9.5V20h12V9.5\"/><path d=\"M10 20v-5h4v5\"/></svg>"};
+  var IC = {"pri": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"12.5\" width=\"8\" height=\"8\" rx=\"1.5\"/><rect x=\"13\" y=\"12.5\" width=\"8\" height=\"8\" rx=\"1.5\"/><rect x=\"8\" y=\"3.5\" width=\"8\" height=\"8\" rx=\"1.5\"/></svg>", "mid": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z\"/><path d=\"M5 18a2 2 0 0 1 2-2h11\"/><path d=\"M9 8.5h5\"/></svg>", "high": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 9.5l10-5 10 5-10 5z\"/><path d=\"M6 11.5v4.5c3 2.6 9 2.6 12 0v-4.5\"/><path d=\"M22 9.5v5\"/></svg>", "iep": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 3.5h6v3H9z\"/><path d=\"M8 5H6.5A1.5 1.5 0 0 0 5 6.5v13A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 17.5 5H16\"/><path d=\"M8.5 11.5l1.3 1.3 2.4-2.6M8.5 16.5l1.3 1.3 2.4-2.6M14 12h2.5M14 17h2.5\"/></svg>", "lessons": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 5.5h6a3 3 0 0 1 3 3V20a2 2 0 0 0-2-2H3z\"/><path d=\"M21 5.5h-6a3 3 0 0 0-3 3V20a2 2 0 0 1 2-2h7z\"/></svg>", "info": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><circle cx=\"9\" cy=\"11\" r=\"2.2\"/><path d=\"M5.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3\"/></svg>", "tests": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2\"/><path d=\"M8.3 8.6l1.4 1.4 2.6-2.8M8.3 14.6l1.4 1.4 2.6-2.8M14.8 9h1.6M14.8 15h1.6\"/></svg>", "consent": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 3h9l4 4v14H6z\"/><path d=\"M14.5 3v4.5H19\"/><path d=\"M8.5 17.5c1.4-2.2 2.4-2.2 3 0s1.6 2 3.2-1\"/><path d=\"M8.5 11h7\"/></svg>", "report": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 3h9l4 4v14H6z\"/><path d=\"M14.5 3v4.5H19\"/><path d=\"M9.5 17.5V15M12.5 17.5v-5M15.5 17.5v-3\"/></svg>", "transition": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"18\" r=\"2\"/><circle cx=\"19\" cy=\"6\" r=\"2\"/><path d=\"M7 18h6a4 4 0 0 0 0-8h-2a4 4 0 0 1 0-8\"/><path d=\"M11 2h6\"/></svg>", "files": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7.5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><path d=\"M12 10.5v5M9.8 13.4l2.2 2.2 2.2-2.2\"/></svg>", "about": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5.5M12 7.6v.2\"/></svg>", "admission": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.2"/><path d="M4 20c.6-3.4 3.1-5.2 6-5.2s5.4 1.8 6 5.2"/><path d="M15.5 6.5l1.8 1.8 3.2-3.4"/></svg>', "home": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 11l8-6.5 8 6.5\"/><path d=\"M6 9.5V20h12V9.5\"/><path d=\"M10 20v-5h4v5\"/></svg>"};
   IC.feedback = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H12l-5 4v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>';
   var TOOLS = {
     iep:{t:"الخطة الفردية", d:"بيانات الطالب، والقوة والاحتياج، والأهداف، والطباعة", view:"builder", mode:"plan", ic:"iep"},
@@ -2878,6 +2906,7 @@ render();initStore();
     consent:{t:"إقرار ولي الأمر", d:"الموافقة على الانضمام للبرنامج، جاهز للطباعة", view:"builder", mode:"consent", ic:"consent"},
     report:{t:"تقرير نهاية العام", d:"الملاحظات والأهداف المتحققة والتوصيات", view:"builder", mode:"report", ic:"report"},
     transition:{t:"الخطة الانتقالية", d:"بين المراحل، أو لما بعد المرحلة الثانوية", view:"transition", ic:"transition"},
+    admission:{t:"متطلبات التحويل لبرنامج يسير", d:"تسع خطوات من الملاحظة في المدرسة حتى التسكين في نظام نور", view:"admission", ic:"admission"},
     gtransition:{t:"الخطة الانتقالية (عامة)", d:"نموذج لأي برنامج: توحد، فرط حركة، صعوبات تعلم وغيرها", view:"transition", ic:"transition", gen:true},
     feedback:{t:"شاركنا رأيك", d:"ملاحظة سريعة بدون اسم", view:"feedback", ic:"feedback"},
     files:{t:"الملفات", d:"ملفات الإكسل والاستبيان والنماذج", view:"files", ic:"files"},
@@ -2907,7 +2936,7 @@ render();initStore();
   }
   (function(){
     var cb = $("commonTiles"); if (!cb) return;
-    ["gtransition","feedback"].forEach(function(k){
+    ["admission","gtransition","feedback"].forEach(function(k){
       var T = TOOLS[k], a = document.createElement("a");
       a.className = "tile"; a.href = "#/" + k;
       a.innerHTML = '<span class="tic">' + IC[T.ic] + '</span><b></b><small></small>';
@@ -2929,7 +2958,7 @@ render();initStore();
     document.body.dataset.view = T.view;
     if (T.gen && window.__transGeneral) window.__transGeneral();
     $("vbTitle").textContent = T.t; $("vbIc").innerHTML = IC[T.ic];
-    $("vbStage").textContent = (T.view === "files" || T.view === "about" || T.view === "tests" || T.view === "feedback" || T.gen || !stage) ? "" : STAGES[stage];
+    $("vbStage").textContent = (T.view === "files" || T.view === "about" || T.view === "tests" || T.view === "feedback" || T.view === "admission" || T.gen || !stage) ? "" : STAGES[stage];
     document.title = T.t + " · منصة المعلم في برنامج يسير التعليمي لذوي الذكاء الحدي";
     if (T.mode){
       var b = document.querySelector('.mode button[data-mode="' + T.mode + '"]'); if (b) b.click();
