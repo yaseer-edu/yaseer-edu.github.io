@@ -1532,6 +1532,18 @@ window.YLOGO='<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQsAAADOCA
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); }, 30000);
   }
+  // ترويسة Word: جدول بدل التنسيق المرن، وكل سطر في فقرة مستقلة
+  function wordHeads(body){
+    function lines(x){ return x.split(/<br\s*\/?>/).filter(function(t){ return t.trim(); }).map(function(t){ return '<p style="margin:0;text-align:center">' + t + '</p>'; }).join(""); }
+    function row(a, b, c){
+      var td = '<td style="border:none;text-align:center;vertical-align:top;width:33%">';
+      return '<table style="border:none"><tr>' + td + a + '</td>' + td + b + '</td>' + td + c + '</td></tr></table>';
+    }
+    return body
+      .replace(/(<[^<>]*>)?وفقه الله/g, "&nbsp;&nbsp;&nbsp; $1وفقه الله")
+      .replace(/<div class="cover-top"><div>(.*?)<\/div><div>(.*?)<\/div><div>(.*?)<\/div><\/div>/g, function(m, a, b, c){ return row(a, lines(b), c); })
+      .replace(/<div class="rp-head"><div class="rp-org">(.*?)<\/div><div class="rp-logo">(.*?)<\/div><div class="rp-logo">(.*?)<\/div><\/div>/g, function(m, a, b, c){ return row(lines(a), b, c); });
+  }
   function wordDoc(body, portrait){
     var css = Array.prototype.map.call(document.querySelectorAll("style"), function(s){ return s.textContent; }).join("\n");
     var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + esc(fileBase()) + '</title>' +
@@ -1540,7 +1552,7 @@ window.YLOGO='<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQsAAADOCA
       'table{border-collapse:collapse;width:100%;margin-bottom:10pt}th,td{border:1px solid #555;padding:4pt 6pt;text-align:right;vertical-align:top;font-size:11pt}th{background:#dceef2}.gh,.kv td:first-child{background:#f3f7f8;font-weight:bold}' +
       'h4{text-align:center;font-size:15pt;margin:0 0 6pt}.pp-sub{text-align:center}.cover-title{text-align:center;font-size:22pt;font-weight:bold;margin:20pt 0 6pt}.cover-name{text-align:center;font-size:16pt;margin-bottom:16pt}.cover-top{text-align:center;font-weight:bold}.lg{border:1px solid #555;padding:6pt;font-weight:bold}.sig{height:26pt}.c{text-align:center;width:24pt}' +
       '.wk td{height:22pt}.wk td.day{background:#f3f7f8;font-weight:bold;text-align:center;vertical-align:middle}.wk-h{text-align:center;font-weight:bold;margin-bottom:6pt}.hw{display:inline-block;min-width:150pt;border-bottom:1px dotted #555}' +
-      '.pp{page-break-after:always}</style></head><body><div class="Section1">' + body.replace(/<div class="cover-top"><div>(.*?)<\/div><div>(.*?)<\/div><div>(.*?)<\/div><\/div>/, '<table style="border:none"><tr><td style="border:none;text-align:right">$1</td><td style="border:none;text-align:center">$2</td><td style="border:none;text-align:left">$3</td></tr></table>') + '</div></body></html>';
+      '.pp{page-break-after:always}</style></head><body><div class="Section1">' + wordHeads(body) + '</div></body></html>';
     // Word لا يعرض صور data: داخل HTML، لذلك يُحفظ الملف بصيغة MHTML مع الصورة مرفقة
     var imgs = [];
     html = html.replace(/src="data:image\/png;base64,([^"]+)"/g, function(m, b64){
